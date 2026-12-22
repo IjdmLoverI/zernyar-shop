@@ -22,7 +22,7 @@ npm run build
 bash scripts/setup.sh
 ```
 
-The script creates `.env` with random local passwords, starts WordPress 7.1 on PHP 8.3 with MariaDB 10.4, installs WooCommerce, activates the theme and the plugins and imports the demo catalog. The store opens at http://localhost:8090; the admin user and password are in `.env`.
+The script creates `.env` with random local passwords, starts WordPress 7.2 on PHP 8.3 with MariaDB 10.4, installs WooCommerce, activates the theme and the plugins and imports the demo catalog. The store opens at http://localhost:8090; the admin user and password are in `.env`.
 
 ## Documentation
 

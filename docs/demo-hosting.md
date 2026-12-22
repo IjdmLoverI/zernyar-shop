@@ -1,6 +1,6 @@
 # Hosting the demo
 
-The `Dockerfile` builds one image with WordPress 7.1, WooCommerce, TranslatePress, the theme and both plugins. `docker-compose.yml` adds MariaDB 10.4 and starts it.
+The `Dockerfile` builds one image with WordPress 7.2, WooCommerce, TranslatePress, the theme and both plugins. `docker-compose.yml` adds MariaDB 10.4 and starts it.
 
 ```bash
 docker compose up

@@ -20,7 +20,7 @@ RUN curl -fsSL --retry 3 -o wc.zip "https://downloads.wordpress.org/plugin/wooco
 
 FROM wordpress:cli-2.12-php8.3 AS wpcli
 
-FROM wordpress:7.1.3-php8.3-apache
+FROM wordpress:7.2.0-php8.3-apache
 COPY --from=wpcli /usr/local/bin/wp /usr/local/bin/wp
 COPY --from=downloads /plugins /usr/src/wordpress/wp-content/plugins
 COPY plugins/ua-commerce-kit /usr/src/wordpress/wp-content/plugins/ua-commerce-kit

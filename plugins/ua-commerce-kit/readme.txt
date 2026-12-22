@@ -1,7 +1,7 @@
 === UA Commerce Kit ===
 Tags: woocommerce, nova poshta, wayforpay, telegram, ukraine
 Requires at least: 7.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.1
 Stable tag: 1.0.0
 License: GPL-2.0-or-later
