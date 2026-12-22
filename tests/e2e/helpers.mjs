@@ -26,7 +26,16 @@ export async function addCoffee( page, slug, pick = {}, base = '' ) {
 			pick.grind
 		);
 	}
+	// Wait for the server to answer the add-to-cart request. A notice that is already on the
+	// page would end the wait too early, and the next page load would cancel the request.
+	const added = page.waitForResponse(
+		( response ) =>
+			response.request().method() === 'POST' &&
+			response.url().includes( '/product/' )
+	);
 	await page.click( 'button.single_add_to_cart_button' );
+	await added;
+	await page.waitForLoadState( 'load' );
 	await expect(
 		page
 			.locator(

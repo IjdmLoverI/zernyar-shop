@@ -28,6 +28,7 @@ To use an installed Chrome instead of downloading Playwright's Chromium, set `PW
 | `nova-poshta.spec.mjs` | Cash on delivery to a branch with the order, the phone and the Telegram message checked; a parcel locker found by its number; the combobox from the keyboard; place order without a branch; the server refusing a missing branch, a branch from another city and a foreign phone |
 | `wayforpay.spec.mjs` | The signature of the payment form; return from WayForPay with an approved, declined and pending payment; the service callback, tampered and signed |
 | `english.spec.mjs` | The language switcher, English filters, an English checkout that opens WayForPay in English |
+| `layout.spec.mjs` | Every page at ten widths from 320 to 1920 px and two heights: no sideways scroll, no text outside the window, no text cut off, no box that scrolls on its own, no overlapping header items; the menu and mini-cart open on narrow windows; a very long search word |
 | `accessibility.spec.mjs` | axe (WCAG 2.1 A and AA, serious and critical issues) on the home page, catalog, a product, the delivery page, the English home page and the checkout with the Nova Poshta picker. WooCommerce's closed mini-cart drawer is left out: its markup comes from core |
 
 ### Fixtures instead of the real APIs

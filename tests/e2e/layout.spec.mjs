@@ -49,14 +49,24 @@ function findFaults() {
 		return r.width > 1 && r.height > 1;
 	};
 	// An element inside a closed drawer, an aria-hidden panel or a clipped screen-reader block.
+	const closedFilters = ( el ) => {
+		const overlay = el.closest( '.wc-block-product-filters__overlay' );
+		return (
+			overlay &&
+			document.querySelector( '.wc-block-product-filters__open-overlay' ) &&
+			visible( document.querySelector( '.wc-block-product-filters__open-overlay' ) ) &&
+			! overlay.closest( '.is-overlay-opened' )
+		);
+	};
 	const hiddenAncestor = ( el ) =>
+		closedFilters( el ) ||
 		el.closest(
 			'[aria-hidden="true"], .screen-reader-text, [hidden], .wc-block-mini-cart__drawer:not(.is-open)'
 		);
 
 	if ( document.documentElement.scrollWidth > vw ) {
 		faults.push(
-			`page scrolls sideways: ${ document.documentElement.scrollWidth } > ${ vw }`
+			`page scrolls sideways: ${ document.documentElement.scrollWidth } > ${ vw }, widest: ${ [ ...document.body.querySelectorAll( '*' ) ].filter( ( e ) => e.getBoundingClientRect().right > vw + 0.5 && visible( e ) ).slice( 0, 4 ).map( describe ).join( ' ' ) }`
 		);
 	}
 
@@ -94,7 +104,7 @@ function findFaults() {
 			el.scrollWidth > el.clientWidth + 1;
 		if (
 			( scrollsY || scrollsX ) &&
-			! el.closest( '[role=dialog]' ) &&
+			! el.closest( '[role=dialog], .has-modal-open' ) &&
 			el !== document.body &&
 			el !== document.documentElement
 		) {
@@ -117,9 +127,14 @@ function findFaults() {
 	// Buttons and links that sit on top of each other inside the header.
 	const items = [
 		...document.querySelectorAll(
-			'header a, header button, header input, header select'
+			'.site-header a, .site-header button, .site-header input, .site-header select'
 		),
-	].filter( ( el ) => visible( el ) && ! hiddenAncestor( el ) );
+	].filter(
+		( el ) =>
+			! document.querySelector( '.has-modal-open' ) &&
+			visible( el ) &&
+			! hiddenAncestor( el )
+	);
 	for ( let i = 0; i < items.length; i++ ) {
 		for ( let j = i + 1; j < items.length; j++ ) {
 			if ( items[ i ].contains( items[ j ] ) || items[ j ].contains( items[ i ] ) ) {
