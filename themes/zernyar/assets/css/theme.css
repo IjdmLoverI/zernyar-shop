@@ -593,7 +593,7 @@
 	font-size: var(--wp--preset--font-size--x-small);
 }
 
-/* A long word, such as a search query, wraps instead of widening the page. */
+/* A long word, such as a search query, wraps. */
 
 h1,
 h2,
@@ -605,7 +605,7 @@ h4,
 	overflow-wrap: anywhere;
 }
 
-/* On the narrowest phones the logo, menu button, language switch, account and cart need to fit in one row. */
+/* On the narrowest phones the header must fit in one row. */
 
 @media (max-width: 400px) {
 
