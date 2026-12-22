@@ -29,6 +29,7 @@ x-wp-volumes: &wp-volumes
 services:
   db:
     image: mariadb:10.4
+    command: ["--innodb-flush-log-at-trx-commit=2"]
     environment:
       MARIADB_DATABASE: wordpress
       MARIADB_USER: wordpress

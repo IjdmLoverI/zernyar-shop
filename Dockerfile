@@ -22,17 +22,15 @@ FROM wordpress:cli-2.12-php8.3 AS wpcli
 
 FROM wordpress:7.2.0-php8.3-apache
 COPY --from=wpcli /usr/local/bin/wp /usr/local/bin/wp
-COPY --from=downloads /plugins /usr/src/wordpress/wp-content/plugins
-COPY plugins/ua-commerce-kit /usr/src/wordpress/wp-content/plugins/ua-commerce-kit
-COPY --from=assets /src/plugins/ua-commerce-kit/build /usr/src/wordpress/wp-content/plugins/ua-commerce-kit/build
-COPY plugins/zernyar-demo /usr/src/wordpress/wp-content/plugins/zernyar-demo
-COPY themes/zernyar /usr/src/wordpress/wp-content/themes/zernyar
-COPY docker/mu-plugins /usr/src/wordpress/wp-content/mu-plugins
+COPY --chown=www-data:www-data --from=downloads /plugins /usr/src/wordpress/wp-content/plugins
+COPY --chown=www-data:www-data plugins/ua-commerce-kit /usr/src/wordpress/wp-content/plugins/ua-commerce-kit
+COPY --chown=www-data:www-data --from=assets /src/plugins/ua-commerce-kit/build /usr/src/wordpress/wp-content/plugins/ua-commerce-kit/build
+COPY --chown=www-data:www-data plugins/zernyar-demo /usr/src/wordpress/wp-content/plugins/zernyar-demo
+COPY --chown=www-data:www-data themes/zernyar /usr/src/wordpress/wp-content/themes/zernyar
+COPY --chown=www-data:www-data docker/mu-plugins /usr/src/wordpress/wp-content/mu-plugins
 COPY scripts/provision.sh /usr/local/share/zernyar/provision.sh
 COPY docker/demo/entrypoint.sh /usr/local/bin/zernyar-entrypoint
-RUN chmod +x /usr/local/bin/zernyar-entrypoint \
- && rm -rf /usr/src/wordpress/wp-content/plugins/ua-commerce-kit/tests /usr/src/wordpress/wp-content/plugins/ua-commerce-kit/assets \
- && chown -R www-data:www-data /usr/src/wordpress/wp-content
+RUN chmod +x /usr/local/bin/zernyar-entrypoint && rm -rf /usr/src/wordpress/wp-content/plugins/ua-commerce-kit/tests /usr/src/wordpress/wp-content/plugins/ua-commerce-kit/assets
 
 ENV ZERNYAR_DEMO=1
 HEALTHCHECK --interval=10s --timeout=5s --start-period=30s --retries=60 \

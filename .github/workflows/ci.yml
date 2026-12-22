@@ -74,3 +74,16 @@ jobs:
           retention-days: 7
       - if: failure()
         run: docker compose logs wordpress --tail 200
+
+  demo:
+    name: One-command demo start
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: [php, js]
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --wait --wait-timeout 900
+      - run: curl -fsS http://localhost:8090/healthz
+      - run: test "$(curl -fsS 'http://localhost:8090/wp-json/wc/store/v1/products?per_page=1' -D - -o /dev/null | tr -d '\r' | awk -F': ' 'tolower($1)=="x-wp-total"{print $2}')" = 19
+      - if: failure()
+        run: docker compose logs --tail 200

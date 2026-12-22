@@ -182,7 +182,8 @@ function uack_e2e_reply( array $json ): array {
 add_filter(
 	'pre_http_request',
 	static function ( $pre, $args, $url ) use ( $uack_e2e_tests ) {
-		$body = json_decode( (string) ( $args['body'] ?? '' ), true );
+		$raw  = $args['body'] ?? '';
+		$body = json_decode( is_string( $raw ) ? $raw : '', true );
 		$body = is_array( $body ) ? $body : array();
 		switch ( wp_parse_url( $url, PHP_URL_HOST ) ) {
 			case 'api.novaposhta.ua':

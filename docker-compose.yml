@@ -5,6 +5,8 @@ name: zernyar
 services:
   db:
     image: mariadb:10.4
+    # A demo needs no crash safety; this makes the first import much faster.
+    command: ["--innodb-flush-log-at-trx-commit=2"]
     environment:
       MARIADB_DATABASE: wordpress
       MARIADB_USER: wordpress
