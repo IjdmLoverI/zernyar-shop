@@ -604,3 +604,20 @@ h4,
 .wc-block-components-product-name {
 	overflow-wrap: anywhere;
 }
+
+/* On the narrowest phones the logo, menu button, language switch, account and cart need to fit in one row. */
+
+@media (max-width: 400px) {
+
+	.site-header__inner {
+		gap: 0.5rem;
+	}
+
+	.site-header__tools {
+		gap: 0;
+	}
+
+	.zernyar-lang {
+		margin-right: 0;
+	}
+}
