@@ -4,7 +4,7 @@ A demo online store for a coffee roastery in Ukraine, built on WooCommerce. It s
 
 [![CI](https://github.com/IjdmLoverI/zernyar-shop/actions/workflows/ci.yml/badge.svg)](https://github.com/IjdmLoverI/zernyar-shop/actions/workflows/ci.yml)
 
-![Home page of the Zernyar store](themes/zernyar/screenshot.jpg)
+![Home page of the Zernyar store](docs/img/home.png)
 
 ## Try it
 
