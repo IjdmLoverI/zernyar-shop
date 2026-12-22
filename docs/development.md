@@ -2,7 +2,7 @@
 
 ## Containers
 
-`docker-compose.yml` matches the free hosting the demo runs on: PHP 8.3 and MariaDB 10.4.
+`compose.dev.yaml` (selected by `COMPOSE_FILE` in `.env`, which `scripts/setup.sh` creates) matches the free hosting the demo runs on: PHP 8.3 and MariaDB 10.4.
 
 | Service | Image | Use |
 | --- | --- | --- |
