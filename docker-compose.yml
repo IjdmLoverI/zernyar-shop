@@ -1,39 +1,17 @@
+# The demo store. Start it with `docker compose up`; open http://localhost:8090.
+# For development with the source mounted, see compose.dev.yaml and docs/development.md.
 name: zernyar
-
-x-wp-env: &wp-env
-  WORDPRESS_DB_HOST: db
-  WORDPRESS_DB_USER: wordpress
-  WORDPRESS_DB_PASSWORD: ${DB_PASSWORD}
-  WORDPRESS_DB_NAME: wordpress
-  WORDPRESS_DEBUG: 1
-  WORDPRESS_CONFIG_EXTRA: |
-    define( 'WP_ENVIRONMENT_TYPE', 'local' );
-    define( 'WP_DEVELOPMENT_MODE', 'theme' );
-    define( 'WP_DEBUG_LOG', true );
-    define( 'WP_DEBUG_DISPLAY', false );
-    define( 'FS_METHOD', 'direct' );
-    if ( getenv( 'UACK_TELEGRAM_TOKEN' ) ) {
-      define( 'UACK_TELEGRAM_TOKEN', getenv( 'UACK_TELEGRAM_TOKEN' ) );
-      define( 'UACK_TELEGRAM_CHAT_ID', getenv( 'UACK_TELEGRAM_CHAT_ID' ) );
-    }
-  UACK_TELEGRAM_TOKEN: ${UACK_TELEGRAM_TOKEN:-}
-  UACK_TELEGRAM_CHAT_ID: ${UACK_TELEGRAM_CHAT_ID:-}
-
-x-wp-volumes: &wp-volumes
-  - wp:/var/www/html
-  - ./plugins/ua-commerce-kit:/var/www/html/wp-content/plugins/ua-commerce-kit
-  - ./plugins/zernyar-demo:/var/www/html/wp-content/plugins/zernyar-demo
-  - ./themes/zernyar:/var/www/html/wp-content/themes/zernyar
-  - ./docker/mu-plugins:/var/www/html/wp-content/mu-plugins
 
 services:
   db:
     image: mariadb:10.4
+    # A demo needs no crash safety; this makes the first import much faster.
+    command: ["--innodb-flush-log-at-trx-commit=2"]
     environment:
       MARIADB_DATABASE: wordpress
       MARIADB_USER: wordpress
-      MARIADB_PASSWORD: ${DB_PASSWORD}
-      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MARIADB_PASSWORD: demo-db-password
+      MARIADB_ROOT_PASSWORD: demo-db-root-password
     volumes:
       - db:/var/lib/mysql
     healthcheck:
@@ -43,41 +21,31 @@ services:
       retries: 40
 
   wordpress:
-    image: wordpress:7.1.3-php8.3-apache
+    build: .
+    image: zernyar-shop:demo
     depends_on:
       db:
         condition: service_healthy
     ports:
       - "127.0.0.1:${WP_PORT:-8090}:80"
-    environment: *wp-env
-    volumes: *wp-volumes
-
-  cli:
-    image: wordpress:cli-2.12-php8.3
-    profiles: ["tools"]
-    user: "33:33"
-    depends_on:
-      db:
-        condition: service_healthy
     environment:
-      <<: *wp-env
-      HOME: /tmp
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: demo-db-password
+      WORDPRESS_DB_NAME: wordpress
+      WORDPRESS_CONFIG_EXTRA: |
+        define( 'WP_ENVIRONMENT_TYPE', 'staging' );
+        define( 'DISALLOW_FILE_MODS', true );
+      WP_SITE_URL: ${WP_SITE_URL:-http://localhost:8090}
+      WP_ADMIN_USER: ${WP_ADMIN_USER:-admin}
+      WP_ADMIN_PASSWORD: ${WP_ADMIN_PASSWORD:-zernyar-demo}
+      WP_ADMIN_EMAIL: ${WP_ADMIN_EMAIL:-admin@zernyar.test}
+      # Orders and customers older than this many hours are deleted every hour. 0 keeps them.
+      ZERNYAR_DEMO_KEEP_HOURS: ${ZERNYAR_DEMO_KEEP_HOURS:-24}
     volumes:
       - wp:/var/www/html
-      - ./plugins/ua-commerce-kit:/var/www/html/wp-content/plugins/ua-commerce-kit
-      - ./plugins/zernyar-demo:/var/www/html/wp-content/plugins/zernyar-demo
-      - ./themes/zernyar:/var/www/html/wp-content/themes/zernyar
-      - ./docker/mu-plugins:/var/www/html/wp-content/mu-plugins
-      - ./scripts:/scripts:ro
-
-  tools:
-    build: docker/tools
-    profiles: ["tools"]
-    working_dir: /app
-    environment:
-      COMPOSER_CACHE_DIR: /app/.cache/composer
-    volumes:
-      - .:/app
+    restart: unless-stopped
+    mem_limit: 1g
 
 volumes:
   db:

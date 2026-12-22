@@ -10,6 +10,7 @@
 		"lint:css": "wp-scripts lint-style \"plugins/ua-commerce-kit/assets/src/**/*.scss\" \"themes/zernyar/assets/css/*.css\"",
 		"render:packs": "node scripts/render-packs.mjs",
 		"test:e2e": "playwright test",
+		"screenshots": "playwright test -c playwright.screenshots.config.mjs",
 		"zips": "npm run build && python scripts/build_zips.py"
 	},
 	"devDependencies": {

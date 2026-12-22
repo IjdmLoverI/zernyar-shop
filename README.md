@@ -1,54 +1,67 @@
 # Zernyar
 
-A demo WooCommerce store for a coffee roastery in Ukraine, built as a portfolio project. The store is fictional: payments run in test mode and nothing is shipped.
+A demo online store for a coffee roastery in Ukraine, built on WooCommerce. It shows Ukrainian delivery with Nova Poshta, card payments with WayForPay and order alerts in Telegram. It is my portfolio project, not client work. The store is fictional: nothing is shipped and no real money moves.
 
-![Home page of the Zernyar store](themes/zernyar/screenshot.jpg)
+[![CI](https://github.com/IjdmLoverI/zernyar-shop/actions/workflows/ci.yml/badge.svg)](https://github.com/IjdmLoverI/zernyar-shop/actions/workflows/ci.yml)
 
-The work lives in three parts:
+![Home page of the Zernyar store](docs/img/home.png)
 
-| Part | What it is |
-| --- | --- |
-| [`plugins/ua-commerce-kit`](plugins/ua-commerce-kit) | A WooCommerce plugin with Nova Poshta delivery, WayForPay payments and Telegram order notifications. Nothing in it is specific to this store. |
-| [`themes/zernyar`](themes/zernyar) | The block theme: home page, catalog with filters, product page, cart and checkout, in Ukrainian with an English version under `/en/`. |
-| [`plugins/zernyar-demo`](plugins/zernyar-demo) | The demo catalog (19 products, 12 of them coffees with weight and grind variations), pages and menu, the English translation for TranslatePress, and settings for free hosting. |
+## Try it
 
-## Run it locally
-
-You need Docker, Node 20+ and Bash (Git Bash on Windows).
+You need Docker. No keys, no Node, no PHP.
 
 ```bash
-npm ci
-npm run build
-bash scripts/setup.sh
+docker compose up --wait
 ```
 
-The script creates `.env` with random local passwords, starts WordPress 7.1 on PHP 8.3 with MariaDB 10.4, installs WooCommerce, activates the theme and the plugins and imports the demo catalog. The store opens at http://localhost:8090; the admin user and password are in `.env`.
+The first start builds the image, installs WordPress and imports 19 demo products. Allow 5 to 10 minutes. The command returns when the store is ready.
+
+Open http://localhost:8090. Add a coffee to the cart and check out with cash on delivery: pick Kyiv or Bila Tserkva and a branch from the sample list. The admin is at http://localhost:8090/wp-admin, user `admin`, password `zernyar-demo`. The Ukrainian site has an English version under `/en/`.
+
+Stop it with `docker compose down`. Add `-v` to delete the data. Port, admin password and other settings are in [docs/demo-hosting.md](docs/demo-hosting.md).
+
+## What is in it
+
+| Part | What it does |
+| --- | --- |
+| [`plugins/ua-commerce-kit`](plugins/ua-commerce-kit) | WooCommerce plugin: Nova Poshta city and branch picker with delivery cost, WayForPay payments with signed callbacks and refunds, Telegram order messages. It does not depend on this store. |
+| [`themes/zernyar`](themes/zernyar) | Block theme: home, catalog with filters, product page, cart and checkout. Works from 320 px wide. |
+| [`plugins/zernyar-demo`](plugins/zernyar-demo) | The demo catalog (12 coffees with weight and grind options, 7 other products), pages, menu and the English translation. |
+
+In demo mode the three outside services are replaced: Nova Poshta answers from sample data, WayForPay uses its public test merchant, Telegram is off. Orders and visitor accounts are deleted after 24 hours.
+
+## How it works
+
+```
+browser -> Apache + PHP (WordPress, WooCommerce, theme, plugins) -> MariaDB
+                 |-> Nova Poshta, WayForPay, Telegram (sample data in the demo)
+```
+
+One image holds WordPress and everything the store needs. A second container runs the database.
+
+## Tests
+
+| Layer | Tool | Run by |
+| --- | --- | --- |
+| Unit, 59 tests | PHPUnit | `composer test` |
+| Static | PHPCS (WordPress standards), PHPStan level 8, ESLint, Stylelint, Plugin Check | `composer lint`, `composer analyse`, `npm run lint:js`, `scripts/plugin-check.sh` |
+| Browser | Playwright with axe: catalog, checkout, payments, English, accessibility, layout at ten window widths from 320 to 1920 px | `npm run test:e2e` |
+| Start | `docker compose up --wait`, then HTTP checks | CI job `demo` |
+
+All of it runs in GitHub Actions on every pull request. How to run it locally, with Docker only: [docs/testing.md](docs/testing.md).
+
+## Limits
+
+- Nova Poshta and WayForPay are tested against fixtures. The real services need your own keys and a manual check before use; see [docs/testing.md](docs/testing.md#what-stays-manual).
+- The demo is one WordPress site on a free-hosting budget. Photos are generated and fonts and icons keep their own licenses.
+- Not for production as it stands: the admin password is published and file edits are off.
 
 ## Documentation
 
-- [Development](docs/development.md): containers, checks, Telegram on the local site
-- [Theme](docs/theme.md): design tokens, templates, translations
-- [Demo content](docs/demo-content.md): the import and the generated product images
-- [Nova Poshta](docs/nova-poshta.md): shipping method, checkout picker, server checks
-- [WayForPay](docs/wayforpay.md): payment form, confirming payments, refunds
-- [Telegram](docs/telegram.md): order notifications
-- [Testing](docs/testing.md): unit and end-to-end tests, API fixtures, CI
-- [Deployment](docs/deployment.md): installing on shared hosting and the limits of the free one
+[Demo hosting](docs/demo-hosting.md), [Development](docs/development.md), [Testing](docs/testing.md), [Theme](docs/theme.md), [Demo content](docs/demo-content.md), [Nova Poshta](docs/nova-poshta.md), [WayForPay](docs/wayforpay.md), [Telegram](docs/telegram.md), [Deployment on shared hosting](docs/deployment.md).
 
-## Install on a WordPress site
-
-Every [release](https://github.com/IjdmLoverI/zernyar-shop/releases) has three zips: the plugin, the theme and the demo plugin. To build them from the source:
-
-```bash
-npm run zips   # writes dist/ua-commerce-kit-<version>.zip, zernyar-<version>.zip and zernyar-demo-<version>.zip
-```
-
-1. Install WooCommerce, and TranslatePress for the English version.
-2. Upload the three zips in Plugins → Add New → Upload and Appearance → Themes → Add New → Upload, then activate them.
-3. Import the demo in Tools → Zernyar demo. It runs in short parts, so it fits the time limits of free hosting.
-
-The details, and what changes on free hosting, are in [Deployment](docs/deployment.md).
+To install on your own WordPress, build the zips with `npm run zips` and follow [Deployment](docs/deployment.md).
 
 ## License
 
-GPL-2.0-or-later, like WordPress and WooCommerce. Fonts, icons and photos keep their own licenses, listed in the theme's and the demo plugin's `readme.txt`.
+GPL-2.0-or-later, like WordPress and WooCommerce.

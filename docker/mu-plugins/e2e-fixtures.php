@@ -4,14 +4,18 @@
  * Description: Answers the Nova Poshta, WayForPay and Telegram APIs from fixtures, and shows order state, for requests sent by the end-to-end tests. Local Docker only.
  *
  * The tests send an X-Uack-E2E header with every request; other requests,
- * including the developer's own, reach the real services.
+ * including the developer's own, reach the real services. In the demo image
+ * (ZERNYAR_DEMO set) only Nova Poshta is answered, for every request.
  *
  * @package Zernyar
  */
 
 defined( 'ABSPATH' ) || exit;
 
-if ( 'local' !== wp_get_environment_type() || empty( $_SERVER['HTTP_X_UACK_E2E'] ) ) {
+$uack_e2e_tests = 'local' === wp_get_environment_type() && ! empty( $_SERVER['HTTP_X_UACK_E2E'] );
+// The demo image answers Nova Poshta from the sample data for everyone, so it needs no API key.
+$uack_e2e_demo = (bool) getenv( 'ZERNYAR_DEMO' );
+if ( ! $uack_e2e_tests && ! $uack_e2e_demo ) {
 	return;
 }
 
@@ -177,15 +181,22 @@ function uack_e2e_reply( array $json ): array {
 
 add_filter(
 	'pre_http_request',
-	static function ( $pre, $args, $url ) {
-		$body = json_decode( (string) ( $args['body'] ?? '' ), true );
+	static function ( $pre, $args, $url ) use ( $uack_e2e_tests ) {
+		$raw  = $args['body'] ?? '';
+		$body = json_decode( is_string( $raw ) ? $raw : '', true );
 		$body = is_array( $body ) ? $body : array();
 		switch ( wp_parse_url( $url, PHP_URL_HOST ) ) {
 			case 'api.novaposhta.ua':
 				return uack_e2e_reply( uack_e2e_nova_poshta( $body ) );
 			case 'api.wayforpay.com':
+				if ( ! $uack_e2e_tests ) {
+					return $pre;
+				}
 				return uack_e2e_reply( uack_e2e_wayforpay( $body ) );
 			case 'api.telegram.org':
+				if ( ! $uack_e2e_tests ) {
+					return $pre;
+				}
 				$sent   = (array) get_option( 'uack_e2e_telegram', array() );
 				$sent[] = array(
 					'chat_id' => $body['chat_id'] ?? '',
@@ -204,6 +215,10 @@ add_filter(
 	10,
 	3
 );
+
+if ( ! $uack_e2e_tests ) {
+	return;
+}
 
 add_filter( 'uack_np_cache_ttl', '__return_zero' );
 add_filter( 'uack_np_rate_limit', static fn (): int => PHP_INT_MAX );

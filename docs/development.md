@@ -2,12 +2,12 @@
 
 ## Containers
 
-`docker-compose.yml` matches the free hosting the demo runs on: PHP 8.3 and MariaDB 10.4.
+`compose.dev.yaml` (selected by `COMPOSE_FILE` in `.env`, which `scripts/setup.sh` creates) matches the free hosting the demo runs on: PHP 8.3 and MariaDB 10.4.
 
 | Service | Image | Use |
 | --- | --- | --- |
 | `db` | `mariadb:10.4` | Database |
-| `wordpress` | `wordpress:7.1.3-php8.3-apache` | The store on http://localhost:8090 |
+| `wordpress` | `wordpress:7.2.0-php8.3-apache` | The store on http://localhost:8090 |
 | `cli` | `wordpress:cli-2.12-php8.3` | WP-CLI, profile `tools` |
 | `tools` | `docker/tools` (PHP 8.3 + Composer) | Linters and unit tests, profile `tools` |
 

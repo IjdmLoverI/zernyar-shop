@@ -1,0 +1,10 @@
+.git
+node_modules
+vendor
+dist
+.env
+test-results
+playwright-report
+plugins/ua-commerce-kit/build
+tests
+docs
