@@ -6,7 +6,7 @@ export default defineConfig( {
 	expect: { timeout: 10_000 },
 	fullyParallel: false,
 	workers: 1,
-	retries: process.env.CI ? 1 : 0,
+	retries: 0,
 	reporter: process.env.CI
 		? [ [ 'list' ], [ 'html', { open: 'never' } ] ]
 		: 'list',
@@ -17,6 +17,7 @@ export default defineConfig( {
 		locale: 'uk-UA',
 		viewport: { width: 1280, height: 900 },
 		trace: 'retain-on-failure',
+		screenshot: 'only-on-failure',
 		...( process.env.PW_CHANNEL
 			? { channel: process.env.PW_CHANNEL }
 			: {} ),
