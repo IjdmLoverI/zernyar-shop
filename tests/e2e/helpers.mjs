@@ -26,6 +26,12 @@ export async function addCoffee( page, slug, pick = {}, base = '' ) {
 			pick.grind
 		);
 	}
+	// A coffee is a variable product. Until the page script has resolved the variation, the form
+	// would post without one, and the store would answer with an error and an empty cart.
+	await page.waitForFunction( () => {
+		const variation = document.querySelector( 'form.cart input[name=variation_id]' );
+		return ! variation || Number( variation.value ) > 0;
+	} );
 	// Wait for the server to answer the add-to-cart request. A notice that is already on the
 	// page would end the wait too early, and the next page load would cancel the request.
 	const added = page.waitForResponse(
@@ -39,7 +45,7 @@ export async function addCoffee( page, slug, pick = {}, base = '' ) {
 	await expect(
 		page
 			.locator(
-				'.woocommerce-message, .wc-block-components-notice-banner'
+				'.woocommerce-message, .wc-block-components-notice-banner.is-success'
 			)
 			.first()
 	).toBeVisible();
