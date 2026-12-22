@@ -13,7 +13,7 @@ The first start downloads language packs, installs WordPress and imports the 19 
 | Item | Value |
 | --- | --- |
 | Memory | Measured in CI (`docker stats`) after the import: WordPress 136 MB at rest and 232 MB after a few page loads, MariaDB 114 to 118 MB. Allow 512 MB for the pair, more under real traffic. The compose file caps WordPress at 1 GB. |
-| Disk | The image is 1.3 GB (CI measure; 1.43 GB on a local build). The volumes add a few hundred MB. |
+| Disk | The image is 1.3 GB (CI measure; 1.43 GB on a local build). Volume size was not measured. |
 | Port | `WP_PORT` (default 8090), bound to 127.0.0.1. Put a TLS proxy in front for a public address. |
 | Network | The first start needs wordpress.org for language packs. After that it runs offline. |
 
