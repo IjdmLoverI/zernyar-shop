@@ -53,6 +53,8 @@ branch, only while the Nova Poshta rate is selected.
 - Until a branch is picked, the field registers a hidden validation error in
   `wc/store/validation`, so Place order shows it and moves focus there instead of sending the
   order.
+- When the pick cannot be saved to the cart, the picker says so: the delivery price may be out of
+  date.
 
 For Ukraine the street, postcode, region and company fields are hidden through
 `woocommerce_get_country_locale`; the branch replaces them. A setting turns this off for stores
@@ -68,11 +70,13 @@ the names it was sent.
 | `cart/extensions` | the branch is in another city | `uack_np_wrong_city` |
 | checkout | Nova Poshta is the method and no branch is picked | `uack_np_no_branch` |
 | checkout | the branch moved to another city since it was picked | `uack_np_wrong_city` |
+| checkout | Nova Poshta does not confirm the branch and the session has no copy of it | `uack_np_unknown_branch` |
 | checkout | the phone is not a Ukrainian number | `uack_np_phone` |
 
 The phone is normalized to `+380XXXXXXXXX` (`Phone::normalize()`), because Nova Poshta sends the
-parcel code to it. When the API cannot be reached at checkout, the order goes through with the
-branch saved in the session.
+parcel code to it. When the API cannot be reached at checkout or does not know the branch, the
+order goes through with the branch saved in the session, if its reference is the same; otherwise
+the shopper is asked to choose the branch again.
 
 ## The order
 

@@ -143,6 +143,14 @@ final class Checkout {
 				throw new RouteException( 'uack_np_wrong_city', esc_html__( 'The picked branch is in another city. Choose the branch again.', 'ua-commerce-kit' ), 400 );
 			}
 			$selection = $selection->with_warehouse( $warehouse );
+		} else {
+			$saved = self::selection();
+			if ( $saved->warehouse_ref === $selection->warehouse_ref && $saved->city_ref === $selection->city_ref ) {
+				$selection = $saved;
+			}
+		}
+		if ( '' === $selection->warehouse ) {
+			throw new RouteException( 'uack_np_unknown_branch', esc_html__( 'Nova Poshta does not confirm the picked branch. Choose the branch again.', 'ua-commerce-kit' ), 400 );
 		}
 
 		$phone = Phone::normalize( $order->get_shipping_phone() ? $order->get_shipping_phone() : $order->get_billing_phone() );

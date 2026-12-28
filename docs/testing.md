@@ -2,7 +2,7 @@
 
 | Layer | Tool | Where | What it covers |
 | --- | --- | --- | --- |
-| Unit | PHPUnit + Brain Monkey | `plugins/ua-commerce-kit/tests/unit` | WayForPay signatures and answers, Nova Poshta parsing and delivery cost, phone numbers, Telegram text, Site Health probes |
+| Unit | PHPUnit + Brain Monkey | `plugins/ua-commerce-kit/tests/unit` | WayForPay signatures, answers and repeated payment attempts, the gateway without a merchant, uninstalling, Nova Poshta parsing and delivery cost, phone numbers, Telegram text, Site Health probes |
 | Static | PHPCS (WPCS 3), PHPStan level 8, ESLint, Stylelint, Plugin Check | `composer lint`, `composer analyse`, `npm run lint:js`, `npm run lint:css`, `scripts/plugin-check.sh` | Coding standards, types, escaping and sanitizing |
 | End to end | Playwright + axe | `tests/e2e` | The store in a browser, from the catalog to a paid order |
 
@@ -25,8 +25,8 @@ To use an installed Chrome instead of downloading Playwright's Chromium, set `PW
 | File | Scenarios |
 | --- | --- |
 | `catalog.spec.mjs` | Home page, the roast filter, a variation price, adding to the cart |
-| `nova-poshta.spec.mjs` | Cash on delivery to a branch with the order, the phone and the Telegram message checked; a parcel locker found by its number; the combobox from the keyboard; place order without a branch; the server refusing a missing branch, a branch from another city and a foreign phone |
-| `wayforpay.spec.mjs` | The signature of the payment form; return from WayForPay with an approved, declined and pending payment; the service callback, tampered and signed |
+| `nova-poshta.spec.mjs` | Cash on delivery to a branch with the order, the phone and the Telegram message checked; a parcel locker found by its number; the combobox from the keyboard; place order without a branch; a pick that cannot be saved; the server refusing a missing branch, an unknown branch, a branch from another city and a foreign phone |
+| `wayforpay.spec.mjs` | The signature of the payment form; return from WayForPay with an approved, declined and pending payment; the service callback, tampered and signed; a payment on an earlier payment page; live mode without a merchant |
 | `english.spec.mjs` | The language switcher, English filters, an English checkout that opens WayForPay in English |
 | `layout.spec.mjs` | Every page at ten widths from 320 to 1920 px and two heights: no sideways scroll, no text outside the window, no text cut off, no box that scrolls on its own, no overlapping header items; the menu and mini-cart open on narrow windows; a very long search word |
 | `accessibility.spec.mjs` | axe (WCAG 2.1 A and AA, serious and critical issues) on the home page, catalog, a product, the delivery page, the English home page and the checkout with the Nova Poshta picker. WooCommerce's closed mini-cart drawer is left out: its markup comes from core |
@@ -44,7 +44,7 @@ Opening the local store in a normal browser therefore still reaches the real ser
 - gives Telegram a fake token and keeps the messages in an option instead of sending them;
 - adds two read-only routes for the tests: `uack-e2e/v1/order/{id}` with an order's status, payment and delivery, and `uack-e2e/v1/telegram` with the captured messages.
 
-WayForPay's `CHECK_STATUS` answer follows a second header, `X-Uack-E2E-WayForPay` (`approved`, `pending` or `declined`), and is signed with the public test key, so the plugin checks it the same way it checks a real one. The WayForPay payment page itself is stubbed with `page.route()`: the tests read the form the store posts to it, and return to the store the way WayForPay does.
+WayForPay's `CHECK_STATUS` answer follows a second header, `X-Uack-E2E-WayForPay` (`approved`, `pending` or `declined`), and is signed with the public test key, so the plugin checks it the same way it checks a real one. A third header, `X-Uack-E2E-No-Merchant`, answers as a store in live mode without a merchant account. The WayForPay payment page itself is stubbed with `page.route()`: the tests read the form the store posts to it, and return to the store the way WayForPay does.
 
 `docker/mu-plugins/dev-mail.php` keeps the last 20 emails in the `zernyar_dev_mail` option instead of sending them.
 

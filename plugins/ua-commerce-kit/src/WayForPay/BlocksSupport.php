@@ -36,12 +36,12 @@ final class BlocksSupport extends AbstractPaymentMethodType {
 	}
 
 	/**
-	 * Whether the gateway is switched on.
+	 * Whether the gateway is switched on and has a merchant.
 	 *
 	 * @return bool
 	 */
 	public function is_active() {
-		return 'yes' === $this->get_setting( 'enabled', 'no' );
+		return 'yes' === $this->get_setting( 'enabled', 'no' ) && null !== Gateway::credentials();
 	}
 
 	/**
@@ -70,7 +70,7 @@ final class BlocksSupport extends AbstractPaymentMethodType {
 		return array(
 			'title'       => (string) $this->get_setting( 'title' ),
 			'description' => (string) $this->get_setting( 'description' ),
-			'test'        => Gateway::credentials()->is_test(),
+			'test'        => true === Gateway::credentials()?->is_test(),
 			'supports'    => array( 'products' ),
 		);
 	}

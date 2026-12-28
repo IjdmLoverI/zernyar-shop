@@ -232,6 +232,20 @@ add_filter(
 	static fn (): string => '1000'
 );
 
+if ( ! empty( $_SERVER['HTTP_X_UACK_E2E_NO_MERCHANT'] ) ) {
+	add_filter(
+		'option_woocommerce_uack_wayforpay_settings',
+		static fn ( $settings ): array => array_merge(
+			(array) $settings,
+			array(
+				'test_mode'        => 'no',
+				'merchant_account' => '',
+				'secret_key'       => '',
+			)
+		)
+	);
+}
+
 add_action(
 	'rest_api_init',
 	static function (): void {
