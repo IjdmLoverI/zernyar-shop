@@ -47,6 +47,39 @@ async function placeCardOrder( page, base = '' ) {
 	};
 }
 
+/**
+ * The body WayForPay posts to the service URL for an approved payment.
+ *
+ * @param  reference
+ * @param  amount
+ * @return {Object} Signed callback.
+ */
+function approvedCallback( reference, amount ) {
+	const callback = {
+		merchantAccount: 'test_merch_n1',
+		orderReference: reference,
+		amount,
+		currency: 'UAH',
+		authCode: '541963',
+		cardPan: '41****8217',
+		transactionStatus: 'Approved',
+		reasonCode: 1100,
+	};
+	callback.merchantSignature = sign(
+		[
+			'merchantAccount',
+			'orderReference',
+			'amount',
+			'currency',
+			'authCode',
+			'cardPan',
+			'transactionStatus',
+			'reasonCode',
+		].map( ( f ) => callback[ f ] )
+	);
+	return callback;
+}
+
 test.beforeEach( async ( { request } ) => clearTelegram( request ) );
 
 test( 'the payment form is signed the way WayForPay checks it', async ( {
@@ -156,28 +189,7 @@ test( 'the service callback is checked and answered with a signature', async ( {
 } ) => {
 	const { id } = await placeCardOrder( page );
 	const { reference, total } = await order( request, id );
-	const callback = {
-		merchantAccount: 'test_merch_n1',
-		orderReference: reference,
-		amount: total,
-		currency: 'UAH',
-		authCode: '541963',
-		cardPan: '41****8217',
-		transactionStatus: 'Approved',
-		reasonCode: 1100,
-	};
-	callback.merchantSignature = sign(
-		[
-			'merchantAccount',
-			'orderReference',
-			'amount',
-			'currency',
-			'authCode',
-			'cardPan',
-			'transactionStatus',
-			'reasonCode',
-		].map( ( f ) => callback[ f ] )
-	);
+	const callback = approvedCallback( reference, total );
 
 	const tampered = await request.post( '/wc-api/uack_wayforpay_callback/', {
 		data: { ...callback, amount: 1 },
@@ -195,4 +207,53 @@ test( 'the service callback is checked and answered with a signature', async ( {
 		sign( [ reference, 'accept', reply.time ] )
 	);
 	expect( ( await order( request, id ) ).status ).toBe( 'processing' );
+} );
+
+test( 'a payment on an earlier payment page still completes the order', async ( {
+	page,
+	request,
+} ) => {
+	const { id, key, form } = await placeCardOrder( page );
+	const first = form.get( 'orderReference' );
+	// References differ by the second they were made in.
+	await page.waitForTimeout( 1100 );
+	await page.goto( `/wc-api/uack_wayforpay_pay/?order=${ id }&key=${ key }` );
+	const { reference, total } = await order( request, id );
+	expect( reference ).not.toBe( first );
+
+	const accepted = await request.post( '/wc-api/uack_wayforpay_callback/', {
+		data: approvedCallback( first, total ),
+	} );
+	expect( accepted.status() ).toBe( 200 );
+	const paid = await order( request, id );
+	expect( paid.status ).toBe( 'processing' );
+	expect( paid.transaction_id ).toBe( first );
+} );
+
+test( 'live mode without a merchant hides the gateway and refuses callbacks of the test merchant', async ( {
+	page,
+	request,
+} ) => {
+	const { id } = await placeCardOrder( page );
+	const { reference, total } = await order( request, id );
+	const headers = { 'X-Uack-E2E': '1', 'X-Uack-E2E-No-Merchant': '1' };
+
+	const forged = await request.post( '/wc-api/uack_wayforpay_callback/', {
+		headers,
+		data: approvedCallback( reference, total ),
+	} );
+	expect( forged.status() ).toBe( 400 );
+	expect( ( await order( request, id ) ).paid ).toBe( false );
+
+	await page.setExtraHTTPHeaders( headers );
+	await addCoffee( page, 'colombia-huila' );
+	await page.goto( '/checkout/' );
+	await expect(
+		page.locator( '#radio-control-wc-payment-method-options-cod' )
+	).toBeVisible();
+	await expect(
+		page.locator(
+			'#radio-control-wc-payment-method-options-uack_wayforpay'
+		)
+	).toHaveCount( 0 );
 } );

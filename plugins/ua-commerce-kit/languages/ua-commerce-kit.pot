@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: UA Commerce Kit 0.4.0\n"
+"Project-Id-Version: UA Commerce Kit 1.0.0\n"
 "Report-Msgid-Bugs-To: https://github.com/IjdmLoverI/zernyar-shop/issues\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-16T10:35:19+00:00\n"
+"POT-Creation-Date: 2026-12-28T09:20:05+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: ua-commerce-kit\n"
@@ -17,7 +17,7 @@ msgstr ""
 #. Plugin Name of the plugin
 #: ua-commerce-kit.php
 #: src/Admin/SettingsPage.php:26
-#: src/Health/SiteHealth.php:157
+#: src/Health/SiteHealth.php:169
 msgid "UA Commerce Kit"
 msgstr ""
 
@@ -161,51 +161,55 @@ msgstr ""
 msgid "Checkout looks up cities and branches on the Nova Poshta API from this server."
 msgstr ""
 
-#: src/Health/SiteHealth.php:107
-msgid "WayForPay API can be reached"
-msgstr ""
-
-#: src/Health/SiteHealth.php:108
-msgid "WayForPay API refused the merchant account"
-msgstr ""
-
-#: src/Health/SiteHealth.php:109
-msgid "WayForPay API cannot be reached"
-msgstr ""
-
-#: src/Health/SiteHealth.php:111
+#: src/Health/SiteHealth.php:89
 msgid "After a payment the store asks WayForPay for its status from this server."
 msgstr ""
 
-#: src/Health/SiteHealth.php:130
+#: src/Health/SiteHealth.php:119
+msgid "WayForPay API can be reached"
+msgstr ""
+
+#: src/Health/SiteHealth.php:120
+msgid "WayForPay API refused the merchant account"
+msgstr ""
+
+#: src/Health/SiteHealth.php:121
+msgid "WayForPay API cannot be reached"
+msgstr ""
+
+#: src/Health/SiteHealth.php:142
 msgid "Telegram bot is connected"
 msgstr ""
 
-#: src/Health/SiteHealth.php:131
+#: src/Health/SiteHealth.php:143
 msgid "Telegram API can be reached, but no bot is set up"
 msgstr ""
 
-#: src/Health/SiteHealth.php:132
+#: src/Health/SiteHealth.php:144
 msgid "Telegram bot cannot be reached"
 msgstr ""
 
-#: src/Health/SiteHealth.php:134
+#: src/Health/SiteHealth.php:146
 msgid "Order notifications are sent to Telegram from this server."
 msgstr ""
 
-#: src/NovaPoshta/Checkout.php:85
+#: src/NovaPoshta/Checkout.php:98
 msgid "This branch is in another city."
 msgstr ""
 
-#: src/NovaPoshta/Checkout.php:121
+#: src/NovaPoshta/Checkout.php:138
 msgid "Choose a Nova Poshta branch or parcel locker for delivery."
 msgstr ""
 
-#: src/NovaPoshta/Checkout.php:126
+#: src/NovaPoshta/Checkout.php:143
 msgid "The picked branch is in another city. Choose the branch again."
 msgstr ""
 
-#: src/NovaPoshta/Checkout.php:133
+#: src/NovaPoshta/Checkout.php:153
+msgid "Nova Poshta does not confirm the picked branch. Choose the branch again."
+msgstr ""
+
+#: src/NovaPoshta/Checkout.php:158
 msgid "Enter a Ukrainian mobile number, for example +380 67 123 45 67. Nova Poshta sends the parcel code to it."
 msgstr ""
 
@@ -228,11 +232,11 @@ msgstr ""
 msgid "Branch reference for the waybill:"
 msgstr ""
 
-#: src/NovaPoshta/Rest.php:122
+#: src/NovaPoshta/Rest.php:128
 msgid "Too many searches. Try again in a few minutes."
 msgstr ""
 
-#: src/NovaPoshta/Rest.php:132
+#: src/NovaPoshta/Rest.php:138
 msgid "Nova Poshta does not answer right now. Try again in a minute."
 msgstr ""
 
@@ -276,6 +280,7 @@ msgid "Order total from which delivery is free. Leave empty to always charge."
 msgstr ""
 
 #: src/Plugin.php:74
+#: src/WayForPay/Module.php:54
 msgid "Settings"
 msgstr ""
 
@@ -347,31 +352,32 @@ msgstr ""
 msgid "waiting for payment"
 msgstr ""
 
-#: src/WayForPay/Endpoints.php:104
-msgid "return from the payment page"
-msgstr ""
-
-#: src/WayForPay/Endpoints.php:107
+#: src/WayForPay/Endpoints.php:70
+#: src/WayForPay/Endpoints.php:112
 msgid "The payment did not go through. You can try again or choose another payment method."
 msgstr ""
 
-#: src/WayForPay/Endpoints.php:127
+#: src/WayForPay/Endpoints.php:109
+msgid "return from the payment page"
+msgstr ""
+
+#: src/WayForPay/Endpoints.php:132
 msgid "WayForPay callback"
 msgstr ""
 
-#: src/WayForPay/Endpoints.php:148
+#: src/WayForPay/Endpoints.php:153
 msgid "thank-you page"
 msgstr ""
 
-#: src/WayForPay/Endpoints.php:243
+#: src/WayForPay/Endpoints.php:248
 msgid "Payment"
 msgstr ""
 
-#: src/WayForPay/Endpoints.php:246
+#: src/WayForPay/Endpoints.php:251
 msgid "Taking you to the WayForPay payment page…"
 msgstr ""
 
-#: src/WayForPay/Endpoints.php:247
+#: src/WayForPay/Endpoints.php:252
 msgid "Go to payment"
 msgstr ""
 
@@ -424,18 +430,22 @@ msgstr ""
 msgid "Or define UACK_WFP_ACCOUNT and UACK_WFP_SECRET in wp-config.php."
 msgstr ""
 
-#: src/WayForPay/Gateway.php:130
+#: src/WayForPay/Gateway.php:112
+msgid "WayForPay is hidden at checkout: test mode is off, but the merchant account or the secret key is missing."
+msgstr ""
+
+#: src/WayForPay/Gateway.php:149
 msgid "Nothing to refund."
 msgstr ""
 
 #. translators: %s: reason from WayForPay.
-#: src/WayForPay/Gateway.php:136
+#: src/WayForPay/Gateway.php:159
 #, php-format
 msgid "WayForPay refused the refund: %s"
 msgstr ""
 
 #. translators: 1: amount, 2: status from WayForPay.
-#: src/WayForPay/Gateway.php:141
+#: src/WayForPay/Gateway.php:164
 #, php-format
 msgid "WayForPay refunded %1$s (%2$s)."
 msgstr ""
@@ -461,25 +471,31 @@ msgid "WayForPay has no payment for this order yet, or does not answer."
 msgstr ""
 
 #. translators: 1: amount, 2: currency.
-#: src/WayForPay/Payments.php:89
+#: src/WayForPay/Payments.php:145
 #, php-format
 msgid "WayForPay reports a payment of %1$s %2$s, which does not match the order. Check it in the merchant account."
 msgstr ""
 
 #. translators: 1: where the result came from, 2: masked card number, 3: bank authorization code.
-#: src/WayForPay/Payments.php:99
+#: src/WayForPay/Payments.php:155
 #, php-format
 msgid "WayForPay approved the payment (%1$s): card %2$s, authorization code %3$s."
 msgstr ""
 
-#: src/WayForPay/Payments.php:110
+#: src/WayForPay/Payments.php:166
 msgid "WayForPay is still processing the payment."
 msgstr ""
 
 #. translators: %s: reason from WayForPay.
-#: src/WayForPay/Payments.php:117
+#: src/WayForPay/Payments.php:173
 #, php-format
 msgid "WayForPay did not take the payment: %s."
+msgstr ""
+
+#. translators: 1: amount, 2: currency, 3: payment reference.
+#: src/WayForPay/Payments.php:197
+#, php-format
+msgid "WayForPay approved one more payment for this paid order: %1$s %2$s, reference %3$s. Check it in the merchant account."
 msgstr ""
 
 #: build/checkout.js:1

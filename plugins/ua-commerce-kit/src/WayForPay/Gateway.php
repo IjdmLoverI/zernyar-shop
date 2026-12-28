@@ -88,10 +88,29 @@ final class Gateway extends WC_Payment_Gateway {
 
 	/**
 	 * Credentials from the saved settings, also outside a gateway instance.
+	 * Null in live mode without an account or a secret.
 	 */
-	public static function credentials(): Credentials {
+	public static function credentials(): ?Credentials {
 		$settings = get_option( self::OPTION, array() );
 		return Credentials::from_settings( is_array( $settings ) ? $settings : array() );
+	}
+
+	/**
+	 * Hidden at checkout until the merchant is set up.
+	 *
+	 * @return bool
+	 */
+	public function is_available() {
+		return null !== self::credentials() && parent::is_available();
+	}
+
+	/**
+	 * Why the gateway cannot take payments, or an empty string.
+	 */
+	public static function setup_problem(): string {
+		return null === self::credentials()
+			? __( 'WayForPay is hidden at checkout: test mode is off, but the merchant account or the secret key is missing.', 'ua-commerce-kit' )
+			: '';
 	}
 
 	/**
@@ -129,8 +148,12 @@ final class Gateway extends WC_Payment_Gateway {
 		if ( ! $order instanceof WC_Order || null === $amount || $amount <= 0 ) {
 			return new WP_Error( 'uack_wfp_refund', __( 'Nothing to refund.', 'ua-commerce-kit' ) );
 		}
+		$credentials = self::credentials();
+		if ( null === $credentials ) {
+			return new WP_Error( 'uack_wfp_refund', self::setup_problem() );
+		}
 		$reference = $order->get_transaction_id() ? $order->get_transaction_id() : (string) $order->get_meta( Payments::REFERENCE );
-		$result    = ( new Api( self::credentials() ) )->refund( $reference, (float) $amount, $order->get_currency(), (string) $reason );
+		$result    = ( new Api( $credentials ) )->refund( $reference, (float) $amount, $order->get_currency(), (string) $reason );
 		if ( ! $result['ok'] ) {
 			/* translators: %s: reason from WayForPay. */
 			return new WP_Error( 'uack_wfp_refund', sprintf( __( 'WayForPay refused the refund: %s', 'ua-commerce-kit' ), $result['reason'] ) );

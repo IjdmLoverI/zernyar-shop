@@ -14,7 +14,7 @@
  * Text Domain:          ua-commerce-kit
  * Domain Path:          /languages
  * WC requires at least: 10.0
- * WC tested up to:      11.2
+ * WC tested up to:      11.4
  *
  * @package UaCommerceKit
  */

@@ -57,6 +57,7 @@ export default function Picker( { cart, extensions } ) {
 	const saved = extensions?.[ settings.namespace ] ?? {};
 	const [ pick, setPick ] = useState( saved );
 	const [ saving, setSaving ] = useState( false );
+	const [ failed, setFailed ] = useState( false );
 	const active = selectedMethod( cart ) === settings.methodId;
 
 	const { setValidationErrors, clearValidationError } =
@@ -80,7 +81,10 @@ export default function Picker( { cart, extensions } ) {
 			extensionCartUpdate( {
 				namespace: settings.namespace,
 				data: pick,
-			} );
+			} ).then(
+				() => setFailed( false ),
+				() => setFailed( true )
+			);
 		}
 	}, [ savedKey ] ); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -116,11 +120,14 @@ export default function Picker( { cart, extensions } ) {
 	const save = async ( next ) => {
 		setPick( next );
 		setSaving( true );
+		setFailed( false );
 		try {
 			await extensionCartUpdate( {
 				namespace: settings.namespace,
 				data: next,
 			} );
+		} catch {
+			setFailed( true );
 		} finally {
 			setSaving( false );
 		}
@@ -193,6 +200,14 @@ export default function Picker( { cart, extensions } ) {
 				}
 				error={ error && ! error.hidden ? error.message : '' }
 			/>
+			{ failed && (
+				<div
+					className="wc-block-components-validation-error"
+					role="alert"
+				>
+					<p>{ MESSAGES.failed }</p>
+				</div>
+			) }
 			{ ! pick.city_ref && (
 				<p className="uack-np-picker__hint">
 					{ __(

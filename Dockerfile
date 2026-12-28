@@ -12,8 +12,8 @@ RUN npm run build
 FROM alpine:3.20 AS downloads
 RUN apk add --no-cache curl unzip
 WORKDIR /plugins
-ARG WOOCOMMERCE_VERSION=11.2.1
-ARG TRANSLATEPRESS_VERSION=3.3.8
+ARG WOOCOMMERCE_VERSION=11.4.1
+ARG TRANSLATEPRESS_VERSION=3.4.5
 RUN curl -fsSL --retry 3 -o wc.zip "https://downloads.wordpress.org/plugin/woocommerce.${WOOCOMMERCE_VERSION}.zip" \
  && curl -fsSL --retry 3 -o tp.zip "https://downloads.wordpress.org/plugin/translatepress-multilingual.${TRANSLATEPRESS_VERSION}.zip" \
  && unzip -q wc.zip && unzip -q tp.zip && rm ./*.zip

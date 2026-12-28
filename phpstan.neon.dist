@@ -5,6 +5,7 @@ parameters:
   level: 8
   paths:
     - plugins/ua-commerce-kit/ua-commerce-kit.php
+    - plugins/ua-commerce-kit/uninstall.php
     - plugins/ua-commerce-kit/src
     - plugins/zernyar-demo
     - themes/zernyar/functions.php

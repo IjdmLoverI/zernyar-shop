@@ -107,13 +107,25 @@ final class AnswerTest extends TestCase {
 				)
 			)->is_test()
 		);
-		$this->assertTrue(
+	}
+
+	public function test_live_mode_never_falls_back_to_the_public_merchant(): void {
+		$this->assertNull( Credentials::from_settings( array( 'test_mode' => 'no' ) ) );
+		$this->assertNull(
 			Credentials::from_settings(
 				array(
 					'test_mode'        => 'no',
 					'merchant_account' => 'shop',
 				)
-			)->is_test()
+			)
+		);
+		$this->assertNull(
+			Credentials::from_settings(
+				array(
+					'test_mode'  => 'no',
+					'secret_key' => 's',
+				)
+			)
 		);
 		$this->assertSame(
 			'shop',

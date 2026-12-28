@@ -86,9 +86,21 @@ final class SiteHealth {
 	 * @return array<string, mixed>
 	 */
 	public function test_wayforpay(): array {
+		$why         = __( 'After a payment the store asks WayForPay for its status from this server.', 'ua-commerce-kit' );
 		$credentials = Gateway::credentials();
-		$reference   = 'health-' . time();
-		$result      = Http::post_json(
+		if ( null === $credentials ) {
+			return $this->report(
+				'uack_wayforpay',
+				array(
+					'status' => Probe::RECOMMENDED,
+					'detail' => '',
+				),
+				array( Probe::RECOMMENDED => Gateway::setup_problem() ),
+				$why
+			);
+		}
+		$reference = 'health-' . time();
+		$result    = Http::post_json(
 			'https://api.wayforpay.com/api',
 			array(
 				'transactionType'   => 'CHECK_STATUS',
@@ -99,7 +111,7 @@ final class SiteHealth {
 			),
 			8
 		);
-		$verdict     = Probe::wayforpay( $result );
+		$verdict   = Probe::wayforpay( $result );
 		return $this->report(
 			'uack_wayforpay',
 			$verdict,
@@ -108,7 +120,7 @@ final class SiteHealth {
 				Probe::RECOMMENDED => __( 'WayForPay API refused the merchant account', 'ua-commerce-kit' ),
 				Probe::CRITICAL    => __( 'WayForPay API cannot be reached', 'ua-commerce-kit' ),
 			),
-			__( 'After a payment the store asks WayForPay for its status from this server.', 'ua-commerce-kit' )
+			$why
 		);
 	}
 

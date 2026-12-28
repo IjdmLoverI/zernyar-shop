@@ -43,7 +43,7 @@ One image holds WordPress and everything the store needs. A second container run
 
 | Layer | Tool | Run by |
 | --- | --- | --- |
-| Unit, 59 tests | PHPUnit | `composer test` |
+| Unit, 72 tests | PHPUnit | `composer test` |
 | Static | PHPCS (WordPress standards), PHPStan level 8, ESLint, Stylelint, Plugin Check | `composer lint`, `composer analyse`, `npm run lint:js`, `scripts/plugin-check.sh` |
 | Browser | Playwright with axe: catalog, checkout, payments, English, accessibility, layout at ten window widths from 320 to 1920 px | `npm run test:e2e` |
 | Start | `docker compose up --wait`, then HTTP checks | CI job `demo` |

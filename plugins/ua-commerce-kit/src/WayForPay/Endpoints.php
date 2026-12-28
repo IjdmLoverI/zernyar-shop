@@ -66,7 +66,12 @@ final class Endpoints {
 		}
 
 		$credentials = Gateway::credentials();
-		$fields      = Purchase::fields(
+		if ( null === $credentials ) {
+			wc_add_notice( __( 'The payment did not go through. You can try again or choose another payment method.', 'ua-commerce-kit' ), 'error' );
+			wp_safe_redirect( $order->get_checkout_payment_url() );
+			exit;
+		}
+		$fields = Purchase::fields(
 			$credentials,
 			(string) wp_parse_url( home_url(), PHP_URL_HOST ),
 			Payments::new_reference( $order ),
@@ -116,16 +121,16 @@ final class Endpoints {
 	 * Service URL: WayForPay posts the result and expects a signed reply.
 	 */
 	public function callback(): void {
-		$data   = $this->callback_body();
-		$answer = Answer::verified( $data, Gateway::credentials() );
-		$order  = null === $answer ? null : Payments::order_for( $answer->reference );
-		if ( null === $answer || null === $order ) {
+		$credentials = Gateway::credentials();
+		$answer      = null === $credentials ? null : Answer::verified( $this->callback_body(), $credentials );
+		$order       = null === $answer ? null : Payments::order_for( $answer->reference );
+		if ( null === $credentials || null === $answer || null === $order ) {
 			status_header( 400 );
 			exit;
 		}
 
 		Payments::apply( $order, $answer, __( 'WayForPay callback', 'ua-commerce-kit' ) );
-		wp_send_json( Answer::accept( $answer->reference, Gateway::credentials(), time() ) );
+		wp_send_json( Answer::accept( $answer->reference, $credentials, time() ) );
 	}
 
 	/**

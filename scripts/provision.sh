@@ -2,8 +2,8 @@
 # Runs inside the WP-CLI container (see setup.sh).
 set -eu
 
-WOOCOMMERCE_VERSION=11.2.1
-TRANSLATEPRESS_VERSION=3.3.8
+WOOCOMMERCE_VERSION=11.4.1
+TRANSLATEPRESS_VERSION=3.4.5
 
 if ! wp core is-installed 2>/dev/null; then
 	wp core install \

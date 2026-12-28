@@ -21,12 +21,13 @@ Place order ─► /wc-api/uack_wayforpay_pay/   signed form, posts itself ─�
 | Setting | |
 | --- | --- |
 | Test mode | on by default: the public test merchant `test_merch_n1` from the WayForPay docs, nothing is charged |
-| Merchant account, secret key | the store's own merchant, used when test mode is off; or the `UACK_WFP_ACCOUNT` and `UACK_WFP_SECRET` constants |
+| Merchant account, secret key | the store's own merchant, used when test mode is off; or the `UACK_WFP_ACCOUNT` and `UACK_WFP_SECRET` constants. With test mode off and one of them missing, the gateway is hidden at checkout and the admin shows a notice; it never falls back to the test merchant |
 | Title, description | shown at checkout; in test mode the Checkout block adds a line saying no money is taken |
 
 The test merchant is shared by everyone who tests against it, so each payment attempt gets a
 reference made of a hash of the site address, the order ID and the time: `zr01025e-164-1792145009`.
-The latest reference is kept in the `_uack_wfp_reference` order meta.
+The latest reference is kept in the `_uack_wfp_reference` order meta, and every reference of the
+order in `_uack_wfp_attempt` rows.
 
 ## The payment form
 
@@ -52,8 +53,10 @@ Every result goes through `Payments::apply()`:
 | reason code 1127, order not found | unchanged: the shopper left before paying |
 
 An answer is used only if it comes from this merchant, its signature matches and its reference
-is the order's latest attempt. A paid order is never changed again, so repeated callbacks do no
-harm.
+belongs to the order. `Approved` counts for any attempt: a shopper who opened the payment page
+twice may pay on the first one. Every other status counts for the latest attempt only, so an old
+page that expires cannot fail the order. A paid order does not change its status again, so
+repeated callbacks do no harm; a second payment for it adds an order note for the owner.
 
 The result reaches the store in three ways:
 
@@ -65,6 +68,8 @@ The result reaches the store in three ways:
 - **The thank-you page.** While the order is pending or on hold, it asks
   `/wc-api/uack_wayforpay_status/` every six seconds, which checks with WayForPay at most every five
   seconds per order, and reloads when the payment is approved.
+
+When the latest attempt is not paid, `CHECK_STATUS` is also asked about up to five earlier ones.
 
 The order screen also has an **Check the WayForPay payment** action.
 
@@ -84,5 +89,6 @@ approved payment, so on the test merchant it only works after a payment made on 
 
 `PurchaseTest` checks the order of the signed fields against the documented string and the
 single-line fallback; `AnswerTest` checks signed, changed and foreign answers, the 1127 case and
-the signed `accept` reply. The signature itself is checked against an answer the live API gave the
+the signed `accept` reply; `PaymentsTest` checks orders with several attempts; `GatewayTest` checks
+the gateway without a merchant. The signature itself is checked against an answer the live API gave the
 test merchant (`SignatureTest`).

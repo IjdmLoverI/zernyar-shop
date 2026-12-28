@@ -10,6 +10,7 @@ import {
 	orderIdFrom,
 	payWith,
 	pickBranch,
+	pickSaved,
 	telegram,
 } from './helpers.mjs';
 
@@ -88,7 +89,7 @@ test( 'place order without a branch stops on the branch field', async ( {
 	await page.keyboard.type( 'Київ' );
 	await page.locator( '#uack-np-city-list [role=option]' ).first().waitFor();
 	await page.keyboard.press( 'Enter' );
-	await page.waitForLoadState( 'networkidle' );
+	await pickSaved( page );
 	await fillContact( page );
 
 	let posted = false;
@@ -103,6 +104,18 @@ test( 'place order without a branch stops on the branch field', async ( {
 	);
 	await expect( page.locator( '#uack-np-warehouse' ) ).toBeFocused();
 	expect( posted ).toBe( false );
+} );
+
+test( 'a pick that cannot be saved is reported', async ( { page } ) => {
+	await addCoffee( page, 'kenya-nyeri' );
+	await page.goto( '/checkout/' );
+	await page.route( /wc\/store\/v1\/(cart\/extensions|batch)/, ( route ) =>
+		route.abort()
+	);
+	await pickBranch( page, 'Біла', '3' );
+	await expect( page.locator( '.uack-np-picker [role=alert]' ) ).toHaveText(
+		'Нова Пошта не відповідає. Спробуйте за хвилину.'
+	);
 } );
 
 test.describe( 'the server checks what the browser sends', () => {
@@ -133,9 +146,11 @@ test.describe( 'the server checks what the browser sends', () => {
 					},
 					body: JSON.stringify( data ),
 				} );
+				const json = await response.json();
 				return {
 					status: response.status,
-					code: ( await response.json() ).code,
+					code: json.code,
+					orderId: json.order_id,
 				};
 			},
 			[ `/wp-json/wc/store/v1/${ path }`, nonce, body ]
@@ -159,6 +174,54 @@ test.describe( 'the server checks what the browser sends', () => {
 			data: { city_ref: KYIV, city: 'Київ', warehouse_ref: BRANCH_3 },
 		} );
 		expect( result ).toEqual( { status: 400, code: 'uack_np_wrong_city' } );
+	} );
+
+	const UNKNOWN_BRANCH = 'cccccccc-0000-4000-8000-000000000404';
+
+	test( 'a branch Nova Poshta does not know', async ( { page } ) => {
+		const nonce = await storeApi( page );
+		const result = await post( page, nonce, 'checkout', {
+			billing_address: address,
+			shipping_address: address,
+			payment_method: 'cod',
+			extensions: {
+				'ua-commerce-kit-np': {
+					city_ref: BILA,
+					city: 'Біла Церква',
+					warehouse_ref: UNKNOWN_BRANCH,
+				},
+			},
+		} );
+		expect( result ).toMatchObject( {
+			status: 400,
+			code: 'uack_np_unknown_branch',
+		} );
+	} );
+
+	test( 'an unconfirmed branch keeps the name saved in the session', async ( {
+		page,
+		request,
+	} ) => {
+		const nonce = await storeApi( page );
+		const pick = {
+			city_ref: BILA,
+			city: 'Біла Церква',
+			warehouse_ref: UNKNOWN_BRANCH,
+		};
+		await post( page, nonce, 'cart/extensions', {
+			namespace: 'ua-commerce-kit-np',
+			data: { ...pick, warehouse: 'Відділення №404', number: '404' },
+		} );
+		const result = await post( page, nonce, 'checkout', {
+			billing_address: address,
+			shipping_address: address,
+			payment_method: 'cod',
+			extensions: { 'ua-commerce-kit-np': pick },
+		} );
+		expect( result.status ).toBe( 200 );
+		expect(
+			( await order( request, result.orderId ) ).shipping.address_1
+		).toBe( 'Відділення №404' );
 	} );
 
 	test( 'a phone that is not Ukrainian', async ( { page } ) => {

@@ -17,7 +17,7 @@ msgstr ""
 #. Plugin Name of the plugin
 #: ua-commerce-kit.php
 #: src/Admin/SettingsPage.php:26
-#: src/Health/SiteHealth.php:157
+#: src/Health/SiteHealth.php:169
 msgid "UA Commerce Kit"
 msgstr "UA Commerce Kit"
 
@@ -105,39 +105,40 @@ msgstr "API Нової Пошти недоступний"
 msgid "Checkout looks up cities and branches on the Nova Poshta API from this server."
 msgstr "Під час оформлення замовлення сервер шукає міста й відділення через API Нової Пошти."
 
-#: src/Health/SiteHealth.php:107
+#: src/Health/SiteHealth.php:119
 msgid "WayForPay API can be reached"
 msgstr "API WayForPay доступний"
 
-#: src/Health/SiteHealth.php:108
+#: src/Health/SiteHealth.php:120
 msgid "WayForPay API refused the merchant account"
 msgstr "API WayForPay не прийняв обліковий запис мерчанта"
 
-#: src/Health/SiteHealth.php:109
+#: src/Health/SiteHealth.php:121
 msgid "WayForPay API cannot be reached"
 msgstr "API WayForPay недоступний"
 
-#: src/Health/SiteHealth.php:111
+#: src/Health/SiteHealth.php:89
 msgid "After a payment the store asks WayForPay for its status from this server."
 msgstr "Після оплати сервер магазину запитує в WayForPay її статус."
 
-#: src/Health/SiteHealth.php:130
+#: src/Health/SiteHealth.php:142
 msgid "Telegram bot is connected"
 msgstr "Telegram-бот підключено"
 
-#: src/Health/SiteHealth.php:131
+#: src/Health/SiteHealth.php:143
 msgid "Telegram API can be reached, but no bot is set up"
 msgstr "Telegram API доступний, але бота не налаштовано"
 
-#: src/Health/SiteHealth.php:132
+#: src/Health/SiteHealth.php:144
 msgid "Telegram bot cannot be reached"
 msgstr "Telegram-бот недоступний"
 
-#: src/Health/SiteHealth.php:134
+#: src/Health/SiteHealth.php:146
 msgid "Order notifications are sent to Telegram from this server."
 msgstr "Сповіщення про замовлення надсилаються в Telegram з цього сервера."
 
 #: src/Plugin.php:74
+#: src/WayForPay/Module.php:54
 msgid "Settings"
 msgstr "Налаштування"
 
@@ -169,19 +170,19 @@ msgstr "Поля адреси"
 msgid "Hide street, postcode and region for Ukraine: the picked branch replaces them"
 msgstr "Приховати для України вулицю, індекс і область: їх замінює обране відділення"
 
-#: src/NovaPoshta/Checkout.php:85
+#: src/NovaPoshta/Checkout.php:98
 msgid "This branch is in another city."
 msgstr "Це відділення в іншому місті."
 
-#: src/NovaPoshta/Checkout.php:121
+#: src/NovaPoshta/Checkout.php:138
 msgid "Choose a Nova Poshta branch or parcel locker for delivery."
 msgstr "Оберіть відділення або поштомат Нової Пошти для доставки."
 
-#: src/NovaPoshta/Checkout.php:126
+#: src/NovaPoshta/Checkout.php:143
 msgid "The picked branch is in another city. Choose the branch again."
 msgstr "Обране відділення в іншому місті. Оберіть відділення ще раз."
 
-#: src/NovaPoshta/Checkout.php:133
+#: src/NovaPoshta/Checkout.php:158
 msgid "Enter a Ukrainian mobile number, for example +380 67 123 45 67. Nova Poshta sends the parcel code to it."
 msgstr "Введіть український мобільний номер, наприклад +380 67 123 45 67. На нього Нова Пошта надішле код посилки."
 
@@ -204,11 +205,11 @@ msgstr "Відділення"
 msgid "Branch reference for the waybill:"
 msgstr "Ідентифікатор відділення для накладної:"
 
-#: src/NovaPoshta/Rest.php:122
+#: src/NovaPoshta/Rest.php:128
 msgid "Too many searches. Try again in a few minutes."
 msgstr "Забагато пошукових запитів. Спробуйте за кілька хвилин."
 
-#: src/NovaPoshta/Rest.php:132
+#: src/NovaPoshta/Rest.php:138
 msgid "Nova Poshta does not answer right now. Try again in a minute."
 msgstr "Нова Пошта зараз не відповідає. Спробуйте за хвилину."
 
@@ -293,31 +294,32 @@ msgstr "%1$s №%2$s"
 msgid "Start typing the city, then pick a branch, a parcel locker or a pickup point."
 msgstr "Почніть вводити місто, потім оберіть відділення, поштомат або пункт."
 
-#: src/WayForPay/Endpoints.php:104
+#: src/WayForPay/Endpoints.php:109
 msgid "return from the payment page"
 msgstr "повернення зі сторінки оплати"
 
-#: src/WayForPay/Endpoints.php:107
+#: src/WayForPay/Endpoints.php:70
+#: src/WayForPay/Endpoints.php:112
 msgid "The payment did not go through. You can try again or choose another payment method."
 msgstr "Оплата не пройшла. Спробуйте ще раз або оберіть інший спосіб оплати."
 
-#: src/WayForPay/Endpoints.php:127
+#: src/WayForPay/Endpoints.php:132
 msgid "WayForPay callback"
 msgstr "сповіщення WayForPay"
 
-#: src/WayForPay/Endpoints.php:148
+#: src/WayForPay/Endpoints.php:153
 msgid "thank-you page"
 msgstr "сторінка подяки"
 
-#: src/WayForPay/Endpoints.php:243
+#: src/WayForPay/Endpoints.php:248
 msgid "Payment"
 msgstr "Оплата"
 
-#: src/WayForPay/Endpoints.php:246
+#: src/WayForPay/Endpoints.php:251
 msgid "Taking you to the WayForPay payment page…"
 msgstr "Переходимо на сторінку оплати WayForPay…"
 
-#: src/WayForPay/Endpoints.php:247
+#: src/WayForPay/Endpoints.php:252
 msgid "Go to payment"
 msgstr "Перейти до оплати"
 
@@ -370,18 +372,18 @@ msgstr "Секретний ключ"
 msgid "Or define UACK_WFP_ACCOUNT and UACK_WFP_SECRET in wp-config.php."
 msgstr "Або задайте UACK_WFP_ACCOUNT і UACK_WFP_SECRET у wp-config.php."
 
-#: src/WayForPay/Gateway.php:130
+#: src/WayForPay/Gateway.php:149
 msgid "Nothing to refund."
 msgstr "Немає чого повертати."
 
 #. translators: %s: reason from WayForPay.
-#: src/WayForPay/Gateway.php:136
+#: src/WayForPay/Gateway.php:159
 #, php-format
 msgid "WayForPay refused the refund: %s"
 msgstr "WayForPay відхилив повернення: %s"
 
 #. translators: 1: amount, 2: status from WayForPay.
-#: src/WayForPay/Gateway.php:141
+#: src/WayForPay/Gateway.php:164
 #, php-format
 msgid "WayForPay refunded %1$s (%2$s)."
 msgstr "WayForPay повернув %1$s (%2$s)."
@@ -406,24 +408,38 @@ msgstr "ручна перевірка"
 msgid "WayForPay has no payment for this order yet, or does not answer."
 msgstr "У WayForPay ще немає оплати цього замовлення, або сервіс не відповідає."
 
+#. translators: 1: amount, 2: currency, 3: payment reference.
+#: src/WayForPay/Payments.php:197
+#, php-format
+msgid "WayForPay approved one more payment for this paid order: %1$s %2$s, reference %3$s. Check it in the merchant account."
+msgstr "WayForPay підтвердив ще одну оплату вже оплаченого замовлення: %1$s %2$s, номер %3$s. Перевірте її в кабінеті мерчанта."
+
+#: src/WayForPay/Gateway.php:112
+msgid "WayForPay is hidden at checkout: test mode is off, but the merchant account or the secret key is missing."
+msgstr "WayForPay не показується на касі: тестовий режим вимкнено, але немає облікового запису мерчанта або секретного ключа."
+
+#: src/NovaPoshta/Checkout.php:153
+msgid "Nova Poshta does not confirm the picked branch. Choose the branch again."
+msgstr "Нова Пошта не підтверджує обране відділення. Оберіть відділення ще раз."
+
 #. translators: 1: amount, 2: currency.
-#: src/WayForPay/Payments.php:89
+#: src/WayForPay/Payments.php:145
 #, php-format
 msgid "WayForPay reports a payment of %1$s %2$s, which does not match the order. Check it in the merchant account."
 msgstr "WayForPay повідомляє про оплату %1$s %2$s, яка не збігається із сумою замовлення. Перевірте її в кабінеті мерчанта."
 
 #. translators: 1: where the result came from, 2: masked card number, 3: bank authorization code.
-#: src/WayForPay/Payments.php:99
+#: src/WayForPay/Payments.php:155
 #, php-format
 msgid "WayForPay approved the payment (%1$s): card %2$s, authorization code %3$s."
 msgstr "WayForPay підтвердив оплату (%1$s): картка %2$s, код авторизації %3$s."
 
-#: src/WayForPay/Payments.php:110
+#: src/WayForPay/Payments.php:166
 msgid "WayForPay is still processing the payment."
 msgstr "WayForPay ще обробляє оплату."
 
 #. translators: %s: reason from WayForPay.
-#: src/WayForPay/Payments.php:117
+#: src/WayForPay/Payments.php:173
 #, php-format
 msgid "WayForPay did not take the payment: %s."
 msgstr "WayForPay не провів оплату: %s."
