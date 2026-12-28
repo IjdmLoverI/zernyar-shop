@@ -64,7 +64,7 @@ export async function pickBranch( page, city, branch ) {
 	await page.locator( '#uack-np-city-list [role=option]' ).first().waitFor();
 	await page.keyboard.press( 'Enter' );
 	await expect( page.locator( '#uack-np-warehouse' ) ).toBeEnabled();
-	await page.waitForLoadState( 'networkidle' );
+	await pickSaved( page );
 
 	await page.locator( '#uack-np-warehouse' ).click();
 	await page.keyboard.type( branch );
@@ -73,7 +73,19 @@ export async function pickBranch( page, city, branch ) {
 		.first()
 		.waitFor();
 	await page.keyboard.press( 'Enter' );
-	await page.waitForLoadState( 'networkidle' );
+	await pickSaved( page );
+}
+
+/**
+ * Waits until the cart has the pick: its answer resets contact fields filled in the meantime.
+ *
+ * @param {import('@playwright/test').Page} page
+ */
+export async function pickSaved( page ) {
+	await expect( page.locator( '.uack-np-picker' ) ).toHaveAttribute(
+		'aria-busy',
+		'false'
+	);
 }
 
 /**

@@ -10,6 +10,7 @@ import {
 	orderIdFrom,
 	payWith,
 	pickBranch,
+	pickSaved,
 	telegram,
 } from './helpers.mjs';
 
@@ -88,7 +89,7 @@ test( 'place order without a branch stops on the branch field', async ( {
 	await page.keyboard.type( 'Київ' );
 	await page.locator( '#uack-np-city-list [role=option]' ).first().waitFor();
 	await page.keyboard.press( 'Enter' );
-	await page.waitForLoadState( 'networkidle' );
+	await pickSaved( page );
 	await fillContact( page );
 
 	let posted = false;
